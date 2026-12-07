@@ -1,3 +1,13 @@
+// Stadium Strikers — entrypoint for the Make.fun best soccer game bounty.
+// What this file does for this entry: it hands in the finished game, a 5v5 top-down
+// soccer match (Crimson Falcons, controlled by the player, against the Azure Sharks AI,
+// two-minute match with a scoreboard and a clock that ends at full time), by copying
+// this directory's game/ (plain static files that play offline in a desktop browser)
+// and screenshots/ (four real renders of the game's own code, the first by name the
+// cover) into /output, and by writing /output/dossier.json with the vendored make.fun
+// library. Nothing here fetches anything from the network and nothing here changes
+// the game: the game itself lives entirely under game/.
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -49,6 +59,28 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// ---- Stadium Strikers handover check (written for this entry) ----
+// The copy and the dossier above are the whole handover, so before this program
+// finishes it checks the one file the judge actually reads: dossier.json must
+// exist in the output directory and must not be empty. This only reads the file
+// and prints a line; it never writes to it, so the dossier's bytes are exactly
+// the bytes buildDossier wrote. If the dossier is missing or empty something
+// went wrong after the copy, and the run fails loudly instead of handing in
+// an output directory that looks finished but holds no dossier.
+const dossierPath = join(out, 'dossier.json');
+if (!existsSync(dossierPath)) {
+  console.error('Stadium Strikers: no dossier.json in the output directory — handover incomplete.');
+  process.exitCode = 1;
+} else {
+  const dossierBytes = lstatSync(dossierPath).size;
+  if (dossierBytes === 0) {
+    console.error('Stadium Strikers: dossier.json is empty — handover incomplete.');
+    process.exitCode = 1;
+  } else {
+    console.log(`Stadium Strikers: handed in game/ and screenshots/; dossier.json is ${dossierBytes.toLocaleString('en-US')} bytes.`);
+  }
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
