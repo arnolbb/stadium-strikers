@@ -226,15 +226,20 @@ function drawScoreboard(ctx, world) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 21px sans-serif';
-  ctx.fillText('CRIMSON FALCONS', x + 118, y + 22);
-  ctx.fillText('AZURE SHARKS', x + w - 118, y + 22);
+  // Team names are anchored away from the centre score and clear of the
+  // colour dots at the pill edges (a centred name used to run under the dot).
+  ctx.textAlign = 'right';
+  ctx.fillText('FALCONS', x + 212, y + 22);
+  ctx.textAlign = 'left';
+  ctx.fillText('SHARKS', x + w - 212, y + 22);
+  ctx.textAlign = 'center';
   ctx.fillStyle = COLORS.red;
   ctx.beginPath();
-  ctx.arc(x + 22, y + 22, 9, 0, Math.PI * 2);
+  ctx.arc(x + 16, y + 22, 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = COLORS.blue;
   ctx.beginPath();
-  ctx.arc(x + w - 22, y + 22, 9, 0, Math.PI * 2);
+  ctx.arc(x + w - 16, y + 22, 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 34px sans-serif';
