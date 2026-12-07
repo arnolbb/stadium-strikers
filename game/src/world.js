@@ -39,9 +39,15 @@ function makePlayers(team, flip) {
   });
 }
 
+// Reduced-motion preference (A-09): when set, goal celebrations skip the
+// confetti burst; the GOAL! banner still shows. Read once at world creation.
+const REDUCED_MOTION = typeof matchMedia !== 'undefined'
+  && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function createWorld(seed = 1) {
   const world = {
     rng: createRng(seed),
+    reducedMotion: REDUCED_MOTION,
     seed,
     players: [...makePlayers('red', false), ...makePlayers('blue', true)],
     ball: { x: PITCH.cx, y: PITCH.cy, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, spinRate: 0, trail: [] },
@@ -131,6 +137,7 @@ export function pickControlled(world) {
 }
 
 function spawnConfetti(world, x, y, color) {
+  if (world.reducedMotion) return;
   for (let i = 0; i < 90; i += 1) {
     world.confetti.push({
       x,

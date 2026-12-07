@@ -10,13 +10,6 @@ import { SCREEN_GOAL, SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js
 function placeForAttack(world) {
   // Falcons pressing the Sharks' goal (right), ball at the feet of the
   // controlled forward, a Shark defender closing in, keeper set to dive.
-  const set = (team, role, x, y) => {
-    const p = world.players.find((pl) => pl.team === team && pl.role === role && (role !== 'DF' || true));
-    void p;
-    void x;
-    void y;
-  };
-  void set;
   const reds = world.players.filter((p) => p.team === 'red');
   const blues = world.players.filter((p) => p.team === 'blue');
   const at = (list, role, x, y) => {

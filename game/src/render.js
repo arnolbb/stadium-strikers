@@ -26,7 +26,9 @@ function hash01(n) {
   return ((h ^ (h >>> 13)) >>> 0) / 4294967295;
 }
 
-const CROWD_COLORS = ['#EF5350', '#42A5F5', '#FFEE58', '#FFFFFF', '#FFA726', '#AB47BC', '#26A69A', '#FF7043'];
+// Muted crowd tones only (DESIGN.md): the stands stay background and never
+// compete with the single gold accent or the two team hues.
+const CROWD_COLORS = ['#8D6E63', '#78909C', '#A1887F', '#90A4AE'];
 
 function drawStands(ctx) {
   // Crowd strip above the pitch (behind the scoreboard): rows of small
@@ -358,7 +360,7 @@ function drawHints(ctx) {
   roundRect(ctx, 12, VIEW.height - 36, 640, 26, 8);
   ctx.fill();
   ctx.fillStyle = '#E0E0E0';
-  ctx.font = 'bold 13px sans-serif';
+  ctx.font = 'bold 15px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('WASD move  •  SPACE hold = shoot  •  X / click = pass  •  SHIFT sprint  •  P pause', 24, VIEW.height - 23);
@@ -388,7 +390,7 @@ function drawBanner(ctx, text, subtext, color) {
   ctx.font = 'bold 92px sans-serif';
   ctx.fillText(text, VIEW.width / 2, VIEW.height / 2 - 30);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 30px sans-serif';
+  ctx.font = 'bold 34px sans-serif';
   ctx.fillText(subtext, VIEW.width / 2, VIEW.height / 2 + 44);
 }
 
@@ -399,7 +401,7 @@ function drawTitle(ctx, world) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('★  5 v 5  •  2-MINUTE MATCH  •  PASS, SPRINT, SHOOT  ★', VIEW.width / 2, 168);
+  ctx.fillText('5 v 5  •  2-MINUTE MATCH  •  PASS, SPRINT, SHOOT', VIEW.width / 2, 168);
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 84px sans-serif';
   ctx.fillText('STADIUM STRIKERS', VIEW.width / 2, 248);
@@ -413,7 +415,7 @@ function drawTitle(ctx, world) {
   ctx.fillText('P — pause     R — restart after full time', VIEW.width / 2, 432);
   ctx.fillStyle = COLORS.gold;
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText('▶  PRESS ENTER TO KICK OFF  ◀', VIEW.width / 2, 512);
+  ctx.fillText('PRESS ENTER TO KICK OFF', VIEW.width / 2, 512);
   ctx.fillStyle = '#B0BEC5';
   ctx.font = '16px sans-serif';
   ctx.fillText('You control the Falcon with the gold ring. Score more than the Sharks before 02:00.', VIEW.width / 2, 566);
@@ -456,7 +458,9 @@ export function drawGame(ctx, world, screen, paused) {
   for (const player of world.players) drawPlayer(ctx, player, world);
   drawBall(ctx, world.ball);
   drawConfetti(ctx, world);
-  drawScoreboard(ctx, world);
+  // The full-time board already shows the score; drawing the scoreboard
+  // under it only adds a dimmed duplicate (and a seventh rendered text size).
+  if (!(screen === SCREEN_OVER || world.phase === PHASE_FULLTIME)) drawScoreboard(ctx, world);
   drawShotMeter(ctx, world);
   if (screen === SCREEN_GOAL || world.phase === PHASE_GOAL) {
     drawBanner(ctx, 'GOAL!', `${TEAMS[world.goalScorer || 'red'].name} SCORE  •  ${world.score.red} – ${world.score.blue}`, COLORS.gold);

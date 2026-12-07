@@ -56,6 +56,13 @@ if (shotName) {
     }
   });
   canvas.addEventListener('mousedown', () => world.sound.ensure());
+  // Offscreen pause (M-08): a hidden tab never burns CPU on the match loop.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && world.phase === PHASE_PLAY && !paused) {
+      paused = true;
+      setStatus('Match paused — tab hidden. Press P to resume.');
+    }
+  });
 
   function frame(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
