@@ -73,6 +73,62 @@ export function createWorld(seed = 1) {
   return world;
 }
 
+/**
+ * Post-match spread for the full-time whistle: winners spread out across
+ * the pitch (two with raised arms), the winning keeper walked out of his
+ * box, losers spread apart. Fixed positions, so the end screen is
+ * deterministic. Called when the clock expires and by the `end` screenshot
+ * scene — never during play, so it cannot change the match.
+ */
+export function spreadForFullTime(world) {
+  const winners = world.score.red >= world.score.blue ? 'red' : 'blue';
+  const place = (team, role, x, y, celebrate = false) => {
+    const p = world.players.find((pl) => pl.team === team && pl.role === role);
+    if (p) {
+      p.x = x;
+      p.y = y;
+      p.vx = 0;
+      p.vy = 0;
+      p.controlled = false;
+      p.celebrate = celebrate;
+    }
+    return p;
+  };
+  const at = (team, role, x, y) => place(team, role, x, y, team === winners);
+  // Winners: two celebrants up the pitch, keeper out of the box.
+  at(winners, 'FW', 900, 300);
+  at(winners, 'MF', 820, 470);
+  place(winners, 'DF', 560, 220, false);
+  const wdfs = world.players.filter((p) => p.team === winners && p.role === 'DF');
+  if (wdfs[1]) {
+    wdfs[1].x = 620;
+    wdfs[1].y = 560;
+    wdfs[1].celebrate = false;
+  }
+  place(winners, 'GK', 260, 388, false);
+  // Losers: spread apart, heads down, keeper still near his goal.
+  const losers = winners === 'red' ? 'blue' : 'red';
+  place(losers, 'FW', 420, 300, false);
+  place(losers, 'MF', 500, 500, false);
+  place(losers, 'DF', 1050, 240, false);
+  const ldfs = world.players.filter((p) => p.team === losers && p.role === 'DF');
+  if (ldfs[1]) {
+    ldfs[1].x = 980;
+    ldfs[1].y = 540;
+    ldfs[1].celebrate = false;
+  }
+  place(losers, 'GK', 1180, 388, false);
+  world.ball.x = PITCH.cx;
+  world.ball.y = PITCH.cy;
+  world.ball.z = 0;
+  world.ball.vx = 0;
+  world.ball.vy = 0;
+  world.ball.vz = 0;
+  world.ball.trail = [];
+  world.owner = null;
+  world.controlled = null;
+}
+
 export function resetKickoff(world, team) {
   for (const player of world.players) {
     player.x = player.hx;
@@ -80,6 +136,7 @@ export function resetKickoff(world, team) {
     player.vx = 0;
     player.vy = 0;
     player.controlled = false;
+    player.celebrate = false;
   }
   world.ball.x = PITCH.cx;
   world.ball.y = PITCH.cy;
@@ -325,6 +382,7 @@ export function stepWorld(world, input, dt) {
     world.clock = MATCH_SECONDS;
     world.phase = PHASE_FULLTIME;
     world.owner = null;
+    spreadForFullTime(world);
     world.sound.playWhistle(true);
     return;
   }

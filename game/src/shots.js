@@ -4,7 +4,7 @@
 // celebration and the full-time board.
 import { PITCH } from './config.js';
 import { createRng } from './random.js';
-import { PHASE_FULLTIME, PHASE_GOAL, PHASE_PLAY, PHASE_TITLE, resetKickoff, resetMatch } from './world.js';
+import { PHASE_FULLTIME, PHASE_GOAL, PHASE_PLAY, PHASE_TITLE, resetKickoff, resetMatch, spreadForFullTime } from './world.js';
 import { SCREEN_GOAL, SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
 function placeForAttack(world) {
@@ -117,7 +117,9 @@ export function stageShot(name, world) {
     world.score.red = 2;
     world.score.blue = 1;
     world.clock = 120;
-    resetKickoff(world, 'red');
+    // Post-match spread, not the kickoff cluster: winners celebrating,
+    // keeper out of the box, losers apart.
+    spreadForFullTime(world);
     world.phase = PHASE_FULLTIME;
     world.clock = 120;
     world.score.red = 2;

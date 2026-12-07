@@ -223,6 +223,18 @@ function drawPlayer(ctx, player, world) {
   ctx.beginPath();
   ctx.arc(x, y - 5, 6, Math.PI, Math.PI * 2);
   ctx.fill();
+  // Raised arms for a celebrating player (full-time winners only).
+  if (player.celebrate) {
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 8);
+    ctx.lineTo(x - 16, y - 24);
+    ctx.moveTo(x + 8, y - 8);
+    ctx.lineTo(x + 16, y - 24);
+    ctx.stroke();
+  }
   // Shirt number, outlined so it stays legible on both kits.
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'center';

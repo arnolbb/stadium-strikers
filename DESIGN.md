@@ -46,6 +46,9 @@ pitch and dark stands. No gradients, no glow, no second accent.
 - **Corner Radius Scale**: 3px (bars), 8px (hints), 10px (meter), 12px
   (scoreboard); overlay banners are full-bleed, radius 0
 - **Blur Budget**: none — no backdrop blur anywhere
+- **Performance Budget (M-10)**: game code (`game/`) ≤ 100 KB, entry snapshot
+  ≤ 500 KB, 0 external assets, 0 network requests. Measured 2026-12-08:
+  `game/` 61,384 B, snapshot 355,632 B — inside budget.
 
 ## 5. Motion & Affordances
 - **Curve & Timing**: canvas animation only; confetti is the single
@@ -55,6 +58,9 @@ pitch and dark stands. No gradients, no glow, no second accent.
 - **Reduced motion**: `prefers-reduced-motion: reduce` disables the
   confetti burst (the GOAL! banner still shows); the tab auto-pauses when
   hidden
+- **Post-match pose**: at full time the players spread out (winners with
+  raised arms, keeper out of the box, losers apart) — never the kickoff
+  cluster at the centre circle
 
 ## 6. Anti-Patterns Specific to This Brand
 - Never a purple/pink/indigo gradient, glow orb, or gradient-clipped heading.
