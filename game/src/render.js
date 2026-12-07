@@ -10,14 +10,53 @@ export const SCREEN_PLAY = 'play';
 export const SCREEN_GOAL = 'goal';
 export const SCREEN_OVER = 'over';
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
+function roundRect(ctx, x, y, w, h, r) {  ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
   ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+// Deterministic 0..1 hash from an integer (no Math.random: renders must be
+// byte-identical every run). Used for grass speckles and crowd dots.
+function hash01(n) {
+  const h = (n * 2654435761) >>> 0;
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967295;
+}
+
+const CROWD_COLORS = ['#EF5350', '#42A5F5', '#FFEE58', '#FFFFFF', '#FFA726', '#AB47BC', '#26A69A', '#FF7043'];
+
+function drawStands(ctx) {
+  // Crowd strip above the pitch (behind the scoreboard): rows of small
+  // coloured dots suggesting spectators. Deterministic. No bottom strip:
+  // it clashed with the hints bar at the foot of play screens.
+  const bands = [
+    { y0: 6, y1: 96 },
+  ];
+  for (const band of bands) {
+    ctx.fillStyle = '#1B2A1E';
+    ctx.fillRect(0, band.y0, VIEW.width, band.y1 - band.y0);
+    const rows = 3;
+    const cols = 96;
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const i = r * cols + c + band.y0;
+        const x = 8 + c * ((VIEW.width - 16) / cols) + hash01(i * 7 + 1) * 6;
+        const y = band.y0 + 8 + r * ((band.y1 - band.y0 - 14) / Math.max(1, rows - 1)) + hash01(i * 3 + 2) * 3;
+        ctx.fillStyle = CROWD_COLORS[Math.floor(hash01(i * 11 + 5) * CROWD_COLORS.length)];
+        ctx.globalAlpha = 0.55 + hash01(i * 5 + 9) * 0.45;
+        ctx.beginPath();
+        ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // Rail line separating the stands from the pitch / scoreboard area.
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(0, band.y1 - 2, VIEW.width, 2);
+  }
 }
 
 function drawPitch(ctx) {
@@ -29,6 +68,15 @@ function drawPitch(ctx) {
     if (i % 2 === 0) continue;
     ctx.fillStyle = COLORS.pitchB;
     ctx.fillRect(PITCH.left + i * stripeW, PITCH.top, stripeW + 1, PITCH.height);
+  }
+  // Lively grass: deterministic speckles, lighter and darker than the stripe.
+  for (let i = 0; i < 420; i += 1) {
+    const x = PITCH.left + hash01(i * 13 + 1) * PITCH.width;
+    const y = PITCH.top + hash01(i * 29 + 7) * PITCH.height;
+    ctx.fillStyle = hash01(i * 3 + 4) > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+    ctx.beginPath();
+    ctx.arc(x, y, 1 + hash01(i * 17 + 2) * 2.2, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.strokeStyle = COLORS.line;
   ctx.lineWidth = 3;
@@ -74,23 +122,37 @@ function drawPitch(ctx) {
 function drawGoals(ctx) {
   for (const side of ['left', 'right']) {
     const x0 = side === 'left' ? PITCH.left - PITCH.goalDepth : PITCH.right;
-    // Net.
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    // Net: darker back half for depth, then a denser mesh with diagonals.
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(x0 + PITCH.goalDepth / 2, PITCH.goalTop, PITCH.goalDepth / 2, PITCH.goalBottom - PITCH.goalTop);
+    ctx.fillStyle = 'rgba(255,255,255,0.20)';
     ctx.fillRect(x0, PITCH.goalTop, PITCH.goalDepth, PITCH.goalBottom - PITCH.goalTop);
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
     ctx.lineWidth = 1;
-    for (let x = x0; x <= x0 + PITCH.goalDepth; x += 8) {
+    for (let x = x0; x <= x0 + PITCH.goalDepth; x += 7) {
       ctx.beginPath();
       ctx.moveTo(x, PITCH.goalTop);
       ctx.lineTo(x, PITCH.goalBottom);
       ctx.stroke();
     }
-    for (let y = PITCH.goalTop; y <= PITCH.goalBottom; y += 8) {
+    for (let y = PITCH.goalTop; y <= PITCH.goalBottom; y += 7) {
       ctx.beginPath();
       ctx.moveTo(x0, y);
       ctx.lineTo(x0 + PITCH.goalDepth, y);
       ctx.stroke();
     }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0, PITCH.goalTop, PITCH.goalDepth, PITCH.goalBottom - PITCH.goalTop);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    for (let d = -130; d <= PITCH.goalDepth + 130; d += 14) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + d, PITCH.goalBottom);
+      ctx.lineTo(x0 + d + (PITCH.goalBottom - PITCH.goalTop), PITCH.goalTop);
+      ctx.stroke();
+    }
+    ctx.restore();
     // Frame and posts.
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = 5;
@@ -127,7 +189,8 @@ function drawPlayer(ctx, player, world) {
     ctx.closePath();
     ctx.fill();
   }
-  // Body: shirt circle, white shorts band, head.
+  // Body: shirt circle with a darker shade at the base, white shorts band,
+  // head with a hair cap so the figure reads as a player, not a smiley.
   ctx.fillStyle = team.color;
   ctx.beginPath();
   ctx.arc(x, y, PLAYER_RADIUS, 0, Math.PI * 2);
@@ -135,17 +198,37 @@ function drawPlayer(ctx, player, world) {
   ctx.strokeStyle = team.dark;
   ctx.lineWidth = 2;
   ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, PLAYER_RADIUS, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + PLAYER_RADIUS - 2, PLAYER_RADIUS, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath();
+  ctx.ellipse(x, y - PLAYER_RADIUS + 3, PLAYER_RADIUS * 0.8, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
   ctx.fillStyle = COLORS.shorts;
   ctx.fillRect(x - 9, y + 4, 18, 8);
   ctx.fillStyle = COLORS.skin;
   ctx.beginPath();
   ctx.arc(x, y - 4, 6, 0, Math.PI * 2);
   ctx.fill();
-  // Shirt number.
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = team.dark;
+  ctx.beginPath();
+  ctx.arc(x, y - 5, 6, Math.PI, Math.PI * 2);
+  ctx.fill();
+  // Shirt number, outlined so it stays legible on both kits.
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = team.dark;
+  ctx.strokeText(String(player.num), x, y + 2);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillText(String(player.num), x, y + 2);
   // Role tag for the goalkeeper.
   if (player.role === 'GK') {
@@ -361,14 +444,21 @@ function drawFullTime(ctx, world) {
 export function drawGame(ctx, world, screen, paused) {
   ctx.clearRect(0, 0, VIEW.width, VIEW.height);
   drawPitch(ctx);
+  drawStands(ctx);
   drawGoals(ctx);
+  if (screen === SCREEN_TITLE) {
+    // Title screen: clean pitch and nets only. No players, ball, HUD or
+    // scoreboard behind the overlay, so nothing leaks through the title text
+    // and the scoreboard never shows dimmed at 0:0.
+    drawTitle(ctx, world);
+    return;
+  }
   for (const player of world.players) drawPlayer(ctx, player, world);
   drawBall(ctx, world.ball);
   drawConfetti(ctx, world);
   drawScoreboard(ctx, world);
   drawShotMeter(ctx, world);
-  if (screen === SCREEN_TITLE) drawTitle(ctx, world);
-  else if (screen === SCREEN_GOAL || world.phase === PHASE_GOAL) {
+  if (screen === SCREEN_GOAL || world.phase === PHASE_GOAL) {
     drawBanner(ctx, 'GOAL!', `${TEAMS[world.goalScorer || 'red'].name} SCORE  •  ${world.score.red} – ${world.score.blue}`, COLORS.gold);
   } else if (screen === SCREEN_OVER || world.phase === PHASE_FULLTIME) {
     drawFullTime(ctx, world);
