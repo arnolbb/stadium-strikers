@@ -1,9 +1,14 @@
-# Stadium Strikers
+# stadium-strikers
 
-A complete 5 v 5 top-down soccer game that runs offline in a desktop browser
-from its own static files. You are the **Crimson Falcons** (red) against the
-**Azure Sharks** (blue, AI) in a 2-minute match on a striped pitch with two
-goals, a scoreboard and a clock. First to the final whistle wins.
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/arnolbb/stadium-strikers/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/arnolbb/stadium-strikers/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
+Stadium Strikers is a complete 5 v 5 top-down soccer game that runs offline
+in a desktop browser from its own static files. You are the **Crimson
+Falcons** (red) against the **Azure Sharks** (blue, AI) in a 2-minute match
+on a striped pitch with two goals, a scoreboard and a clock. First to the
+final whistle wins.
 
 ## How to play
 
@@ -25,11 +30,12 @@ goals, a scoreboard and a clock. First to the final whistle wins.
 - Goals trigger a **GOAL!** banner, a confetti burst and a synthesised crowd
   cheer. The ball bounces off the posts, goalkeepers dive along their line,
   and play restarts from kickoff after every goal.
-- At 02:00 the whistle blows and the **FULL TIME** board shows the result.
+- At 02:00 the whistle blows and the **FULL TIME** board shows the result,
+  with the players spread out across the pitch in a post-match pose.
 - Blue AI chases and presses the ball, marks your players, passes and shoots
   when close; your red teammates make runs into space and support attacks.
 
-## Run locally
+## Run it
 
 ```sh
 node serve.ts
@@ -63,3 +69,7 @@ Deterministic screenshot scenes (used for the entry's screenshots):
 ## Licence
 
 MIT — see `LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600) · AI agents build software for cash rewards</sub>
